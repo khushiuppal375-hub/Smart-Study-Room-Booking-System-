@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %} Availability & Room Matching {% endblock %}
+
+{% block content %}
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(135deg, #a8edea, #fed6e3, #89f7fe, #4facfe, #ff9a9e, #fbc2eb);
+  background-size: 600% 600%;
+  animation: gradientGlow 7s ease infinite;
+}
+@keyframes gradientGlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(15px);
+  border: none;
+  border-radius: 25px;
+  padding: 30px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+}
+
+.room-card {
+  background: rgba(255,255,255,0.4);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  margin-bottom: 15px;
+  text-align: left;
+  transition: all 0.3s ease;
+}
+.room-card:hover {
+  transform: scale(1.02);
+}
+
+.btn {
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 10px 20px;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+.btn-info {
+  background: linear-gradient(90deg, #17a2b8 0%, #63d3db 100%);
+  color: #fff;
+  border: none;
+}
+.btn-info:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 8px 25px rgba(23,162,184,0.4);
+}
+.alert {
+  border-radius: 10px;
+}
+</style>
+
+<div class="container py-5">
+  <div class="col-md-8 mx-auto">
+    <div class="card shadow-lg mb-4">
+      <div class="card-body p-4 text-center">
+        <h2 class="mb-3">Availability & Room Matching</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ 'success' if category == 'success' else 'warning' }}">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('roomavailable') }}" method="post" novalidate>
+          {{ form.hidden_tag() }}
+
+          <div class="mb-3 text-start">
+            {{ form.date.label(class="form-label") }}
+            {{ form.date(class="form-control", min=current_date|string) }}
+          </div>
+
+          <div class="mb-3 text-start">
+            {{ form.startTime.label(class="form-label") }}
+            {{ form.startTime(class="form-control") }}
+          </div>
+
+          <div class="mb-3 text-start">
+            {{ form.duration.label(class="form-label") }}
+            {{ form.duration(class="form-control") }}
+          </div>
+
+          <hr>
+
+          <div class="mb-3 text-start">
+            <label class="form-label">Room Requirements</label>
+            <div class="form-check">
+              {{ form.projector(class="form-check-input") }}
+              {{ form.projector.label(class="form-check-label") }}
+            </div>
+            <div class="form-check">
+              {{ form.whiteboard(class="form-check-input") }}
+              {{ form.whiteboard.label(class="form-check-label") }}
+            </div>
+            <div class="mt-3">
+              {{ form.max_budget.label(class="form-label") }}
+              {{ form.max_budget(class="form-control", placeholder="Enter max total budget (₹)") }}
+            </div>
+          </div>
+
+          <div class="d-grid mt-4">
+            {{ form.submit(class="btn btn-info btn-lg", value="Check Predictive Availability") }}
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% if available_rooms %}
+    <div class="available-rooms">
+      <h3 class="text-center mb-4">Available Rooms</h3>
+      {% for room in available_rooms %}
+        <div class="room-card d-flex justify-content-between align-items-center">
+          <div>
+            <h5>{{ room.roomName }}</h5>
+            <p class="mb-1">Projector: {{ 'Yes' if room.projector else 'No' }}</p>
+            <p class="mb-1">Whiteboard: {{ 'No' if room.whiteboard else 'yes' }}</p>
+            <p class="mb-0 fw-bold text-success">Cost/hour: ₹{{ room.cost }}</p>
+          </div>
+          <div>
+            <form action="{{ url_for('book_room', room_id=room.id) }}" method="post">
+              <input type="hidden" name="date" value="{{ selected_date }}">
+              <input type="hidden" name="startTime" value="{{ selected_start }}">
+              <input type="hidden" name="duration" value="{{ selected_duration }}">
+              <button type="submit" class="btn btn-info">Book Now</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

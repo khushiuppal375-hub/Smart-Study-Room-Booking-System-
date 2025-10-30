@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}New Room Reservation{% endblock %}
+
+{% block content %}
+<style>
+/* ===== HIDE NAVBAR ===== */
+nav {
+    width: 100%;
+    background: rgba(255,255,255,0.4);
+    backdrop-filter: blur(10px);
+    padding: 15px 30px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* ===== BODY ===== */
+body {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #a8edea, #fed6e3, #89f7fe, #4facfe, #ff9a9e, #fbc2eb);
+    background-size: 600% 600%;
+    animation: gradientGlow 7s ease infinite;
+}
+
+/* ===== GRADIENT BACKGROUND ANIMATION ===== */
+@keyframes gradientGlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* ===== CARD ===== */
+.card {
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(15px);
+    border: none;
+    border-radius: 25px;
+    padding: 40px 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+}
+
+/* ===== HEADING ===== */
+h2 {
+    font-size: 2.2rem;
+    color: #000;
+    margin-bottom: 30px;
+    position: relative;
+    display: inline-block;
+}
+
+/* ===== MOVING GRADIENT UNDERLINE ===== */
+h2::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -8px;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(270deg, #6a11cb, #2575fc, #ff6ec7, #6a11cb);
+    background-size: 600% 100%;
+    animation: underlineMove 3s linear infinite;
+}
+
+/* ===== FORM ELEMENTS ===== */
+.form-control, .form-select {
+    border-radius: 12px;
+    padding: 12px 15px;
+    margin-bottom: 15px;
+    border: none;
+    background: rgba(255,255,255,0.85);
+    transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    outline: none;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(100, 149, 237, 0.3);
+}
+
+/* ===== BUTTONS ===== */
+.btn-primary {
+    background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 6px 20px rgba(37,117,252,0.4);
+}
+
+/* ===== ALERTS ===== */
+.alert {
+    border-radius: 12px;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes underlineMove {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 100% 0%; }
+}
+</style>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg p-4">
+                <h2 class="text-center">Smart Room Reservation</h2> 
+                
+                {# Flash messages #}
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <div class="alert alert-warning">
+                            {% for message in messages %}
+                                <p class="mb-0">{{ message }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                
+                <form action="" method="post" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        <label class="form-label">Booking Purpose</label>
+                        {{ form.title(class="form-control", placeholder="Enter purpose of booking") }}
+                        {% for error in form.title.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.rooms.label(class="form-label") }}
+                        {{ form.rooms(class="form-select") }}
+                        {% for error in form.rooms.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.date.label(class="form-label") }}
+                        {{ form.date(class="form-control dtpick") }}
+                        {% for error in form.date.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col">
+                            {{ form.startTime.label(class="form-label") }}
+                            {{ form.startTime(class="form-control") }}
+                            {% for error in form.startTime.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col">
+                            {{ form.duration.label(class="form-label") }}
+                            {{ form.duration(class="form-control") }}
+                            {% for error in form.duration.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Select Study Group Attendees</label>
+                        <small class="form-text text-muted d-block mb-1">Internal Users</small>
+                        {{ form.participants_user(class="form-select", multiple=True) }}
+                        {% for error in form.participants_user.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    
+
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary btn-lg", value="Confirm Reservation") }} 
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

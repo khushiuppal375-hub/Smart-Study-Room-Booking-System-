@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}User Registration{% endblock %}
+
+{% block content %}
+<style>
+/* ===== HIDE NAVBAR ===== */
+nav {
+    display: none !important;
+}
+
+/* ===== BODY & BACKGROUND ===== */
+body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #a8edea, #fed6e3, #d0f0fd, #fff0f5);
+    background-size: 400% 400%;
+    animation: gradientBG 10s ease infinite;
+}
+
+@keyframes gradientBG {
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+/* ===== CARD ===== */
+.card {
+    background: rgba(255,255,255,0.3);
+    backdrop-filter: blur(15px);
+    border: none;
+    border-radius: 25px;
+    padding: 40px 30px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+}
+
+/* ===== HEADINGS ===== */
+h2 {
+    font-weight: 700;
+    font-size: 2rem;
+    color: #000; /* black heading */
+    text-align: center;
+    margin-bottom: 30px;
+    animation: fadeIn 1s ease forwards;
+}
+
+/* ===== FORM CONTROLS ===== */
+.form-control {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 15px;
+    background: rgba(255,255,255,0.85);
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    background: white;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(100, 149, 237, 0.2);
+}
+
+/* ===== BUTTON ===== */
+.btn-success {
+    background: linear-gradient(90deg, #a8e6cf 0%, #85e085 100%);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-success:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 6px 20px rgba(40,167,69,0.3);
+}
+
+/* ===== LINKS ===== */
+a {
+    color: #000; /* black text */
+    font-weight: 500;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+p.text-center {
+    color: #000; /* black text */
+    margin-top: 20px;
+}
+
+/* ===== ANIMATION ===== */
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(10px);}
+    to {opacity:1; transform: translateY(0);}
+}
+</style>
+
+<div class="container vh-100 d-flex align-items-center justify-content-center">
+    <div class="row justify-content-center w-100">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-body p-4">
+                    <h2>User Registration</h2>
+
+                    {% with messages = get_flashed_messages() %}
+                        {% if messages %}
+                            <div class="alert alert-success">
+                                {% for message in messages %}
+                                    <p class="mb-0">{{ message }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+
+                    <form action="" method="post" novalidate>
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-3">
+                            {{ form.fullname.label(class="form-label") }}
+                            {{ form.fullname(class="form-control", placeholder="Enter full name") }}
+                            {% for error in form.fullname.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.username.label(class="form-label") }}
+                            {{ form.username(class="form-control", placeholder="Enter username") }}
+                            {% for error in form.username.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.password.label(class="form-label") }}
+                            {{ form.password(class="form-control", placeholder="Enter password") }}
+                            {% for error in form.password.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.password2.label(class="form-label") }}
+                            {{ form.password2(class="form-control", placeholder="Confirm password") }}
+                            {% for error in form.password2.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-success btn-lg", value="Register") }}
+                        </div>
+                    </form>
+
+                    <p class="text-center mt-3">
+                        Already have an account? 
+                        <a href="{{ url_for('login') }}" class="text-decoration-none">Sign In!</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
